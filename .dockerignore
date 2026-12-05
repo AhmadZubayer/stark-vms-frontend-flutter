@@ -1,0 +1,10 @@
+.git
+.github
+.dart_tool
+.flutter-plugins-dependencies
+.idea
+.vercel
+.env*
+build
+coverage
+test

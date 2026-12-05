@@ -1,0 +1,34 @@
+name: stark_vms_frontend
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  file_selector: ^1.1.0
+  file_selector_web: ^0.9.5
+  flutter:
+    sdk: flutter
+  go_router: ^18.1.5
+  http: ^1.6.0
+  http_parser: ^4.1.2
+  image: ^4.13.1
+  pdfrx: ^2.4.8
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/inter/OFL.txt
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/InterVariable.ttf
