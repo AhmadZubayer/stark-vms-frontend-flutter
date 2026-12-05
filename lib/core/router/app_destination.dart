@@ -7,9 +7,7 @@ enum AppDestination {
   drivers('/drivers', 'Drivers', Icons.groups_outlined),
   maintenance('/maintenance', 'Maintenance', Icons.build_outlined),
   documents('/documents', 'Documents', Icons.description_outlined),
-  notifications('/notifications', 'Alerts', Icons.notifications_none_rounded),
-  profile('/profile', 'Profile', Icons.person_outline_rounded),
-  admin('/admin', 'Admin management', Icons.admin_panel_settings_outlined);
+  notifications('/notifications', 'Alerts', Icons.notifications_none_rounded);
 
   const AppDestination(this.path, this.label, this.icon);
 
@@ -28,7 +26,7 @@ enum AppDestination {
 
   static const mobile = [overview, liveVehicles, vehicles, drivers];
 
-  static const more = [maintenance, documents, notifications, profile, admin];
+  static const more = [maintenance, documents, notifications];
 
   static AppDestination fromPath(String path) => values.firstWhere(
     (destination) => destination.path == path,

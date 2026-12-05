@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../components/layout/app_shell.dart';
-import '../../features/admin/admin_page.dart';
-import '../../features/admin/profile_page.dart';
 import '../../features/auth/login_page.dart';
 import '../../features/auth/state/session.dart';
 import '../../features/documents/documents_page.dart';
@@ -27,8 +25,6 @@ GoRouter buildAppRouter(
     AppDestination.drivers: DriversPage(),
     AppDestination.maintenance: MaintenancePage(),
     AppDestination.documents: DocumentsPage(),
-    AppDestination.profile: ProfilePage(),
-    AppDestination.admin: AdminPage(),
   };
 
   return GoRouter(

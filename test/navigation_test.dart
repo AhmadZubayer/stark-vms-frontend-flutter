@@ -10,6 +10,41 @@ import 'package:stark_vms_frontend/theme/app_theme.dart';
 import 'package:stark_vms_frontend/theme/theme_controller.dart';
 
 void main() {
+  testWidgets('mobile Admin logout closes the More sheet', (tester) async {
+    final controller = ThemeController(initialMode: ThemeMode.light);
+    await _openApp(tester, const Size(390, 844), controller);
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Dark mode'), findsNothing);
+  });
+
+  testWidgets('Admin menu only offers logout and the old routes redirect', (
+    tester,
+  ) async {
+    final controller = ThemeController(initialMode: ThemeMode.light);
+    await _openApp(tester, const Size(1440, 900), controller);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    final router = app.routerConfig! as GoRouter;
+    for (final path in ['/profile', '/admin']) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/');
+    }
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    expect(find.text('Logout'), findsOneWidget);
+    expect(find.text('Profile'), findsNothing);
+    expect(find.text('Admin management'), findsNothing);
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    expect(router.routeInformationProvider.value.uri.path, '/login');
+  });
+
   testWidgets('an unknown location returns to overview with a toast', (
     tester,
   ) async {

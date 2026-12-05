@@ -35,6 +35,7 @@ class ApiClient {
   final AppSession session;
   final http.Client _transport;
   final Uri _base;
+  Uri get baseUri => _base;
 
   Future<Json> get(String path, [Map<String, String> query = const {}]) async =>
       await request('GET', path, query: query) as Json;

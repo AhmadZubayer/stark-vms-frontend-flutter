@@ -5,10 +5,9 @@ import '../../../components/shared/attachment_fields.dart';
 import '../../../components/shared/fleet_files.dart';
 import '../../../core/network/api_client.dart';
 import '../../../components/shared/record_editor.dart';
-import '../../../components/shared/record_picker.dart';
+import '../../../components/shared/inline_record_picker.dart';
 import '../../../core/models/api_model.dart';
 import '../../../core/network/fleet_scope.dart';
-import '../../vehicles/widgets/vehicle_editor.dart';
 import '../data/driver_repository.dart';
 
 final driverStatuses = optionsOf(['ACTIVE', 'INACTIVE']);
@@ -101,35 +100,44 @@ Future<bool> assignDriver(
   int? driverId,
 }) async {
   final repo = DriverRepository(FleetScope.of(context));
-  final vehicle = vehicleId ?? (await selectVehicle(context))?.number('id');
-  if (vehicle == null || !context.mounted) return false;
-  final driver =
-      driverId ??
-      (await pickRecord(
-        context,
-        title: 'Choose an active driver',
-        hint: 'Name, phone or license',
-        fetch: (query) => repo.list(
-          ListQuery(
-            page: query.page,
-            size: query.size,
-            sort: query.sort,
-            search: query.search,
-            filters: {'status': 'ACTIVE'},
-          ),
-        ),
-        sort: 'fullName,asc',
-        name: (row) => row.text('fullName'),
-      ))?.number('id');
-  if (driver == null || !context.mounted) return false;
+  final chooseVehicle = vehicleId == null;
+  Json? selected;
   return editRecord(
     context,
-    title: 'Confirm driver assignment',
+    title: chooseVehicle ? 'Assign to vehicle' : 'Assign driver',
     successMessage: 'Driver assigned.',
-    submit: 'Assign driver',
+    submit: 'Assign',
+    leading: (enabled) => StatefulBuilder(
+      builder: (context, update) => InlineRecordPicker(
+        title: chooseVehicle
+            ? 'Select an available vehicle'
+            : 'Select an available driver',
+        hint: chooseVehicle ? 'Search vehicle number' : 'Search driver name',
+        fetch: (search) =>
+            repo.assignmentOptions(vehicles: chooseVehicle, search: search),
+        label: (row) => row.text('label'),
+        selectedId: selected?.number('id'),
+        selectedNumber: selected?.text('label'),
+        enabled: enabled,
+        onSelected: (row) => update(() => selected = row),
+      ),
+    ),
     fields: const [
       EditField('note', 'Assignment note', kind: EditKind.notes, limit: 255),
     ],
-    save: (data) => repo.assign(vehicle, driver, data['note'] as String?),
+    save: (data) async {
+      final option = selected;
+      if (option == null) {
+        throw ApiException(
+          chooseVehicle ? 'Select a vehicle.' : 'Select a driver.',
+        );
+      }
+      await repo.assign(
+        vehicleId ?? option.number('id'),
+        driverId ?? option.number('id'),
+        data['note'] as String?,
+        requireUnassignedVehicle: chooseVehicle,
+      );
+    },
   );
 }

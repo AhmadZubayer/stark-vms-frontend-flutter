@@ -56,7 +56,7 @@ class AppNavbar extends StatelessWidget {
               const NotificationBell(),
               ThemeToggle(onToggle: onThemeToggle),
               const SizedBox(width: 6),
-              AdminMenu(onSelected: onSelected),
+              const AdminMenu(),
             ],
           ),
         ),

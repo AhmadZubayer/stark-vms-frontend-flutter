@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/router/app_destination.dart';
 import '../../theme/app_theme.dart';
 import 'acrylic_surface.dart';
+import 'admin_menu.dart';
 import 'brand_wordmark.dart';
 
 Future<AppDestination?> showMoreSheet(
@@ -47,6 +48,8 @@ Future<AppDestination?> showMoreSheet(
                 Row(
                   children: [
                     const Expanded(child: BrandWordmark(fontSize: 18)),
+                    const AdminMenu(),
+                    const SizedBox(width: 6),
                     IconButton(
                       tooltip: 'Close menu',
                       onPressed: () => Navigator.of(context).pop(),

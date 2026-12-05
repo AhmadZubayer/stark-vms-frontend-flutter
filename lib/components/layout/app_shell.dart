@@ -22,11 +22,14 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final liveMap = selected == AppDestination.liveVehicles;
     final media = MediaQuery.of(context);
     final desktop = media.size.width >= desktopBreakpoint;
     final contentInsets = desktop
         ? media.padding.copyWith(top: media.padding.top + 78)
-        : media.padding.copyWith(bottom: 0);
+        : media.padding.copyWith(
+            bottom: liveMap ? media.padding.bottom + 72 : 0,
+          );
 
     return Scaffold(
       body: Stack(
@@ -40,13 +43,14 @@ class AppShell extends StatelessWidget {
                   child: child,
                 ),
               ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: desktop ? 0 : 72),
-                  child: const AppFooter(),
+              if (!liveMap)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: desktop ? 0 : 72),
+                    child: const AppFooter(),
+                  ),
                 ),
-              ),
             ],
           ),
           if (desktop)
