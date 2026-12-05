@@ -50,7 +50,9 @@ class SseClient {
         if (token != null && token.isNotEmpty) {
           request.headers['Authorization'] = 'Bearer $token';
         }
-        final response = await client.send(request);
+        final response = await client
+            .send(request)
+            .timeout(const Duration(seconds: 15));
         if (response.statusCode == 401 || response.statusCode == 403) {
           if (!controller.isClosed) {
             controller.addError(
@@ -73,6 +75,7 @@ class SseClient {
         final data = StringBuffer();
         await for (final line
             in response.stream
+                .timeout(const Duration(seconds: 45))
                 .transform(utf8.decoder)
                 .transform(const LineSplitter())) {
           if (line.isEmpty) {
