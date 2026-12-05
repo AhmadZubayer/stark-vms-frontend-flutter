@@ -193,7 +193,9 @@ class _TrackingScreenState extends State<TrackingScreen>
               (vehicle.driverName ?? '').toLowerCase().contains(search),
         )
         .toList();
-    final online = _vehicles.where((vehicle) => vehicle.online).length;
+    final online = _vehicles
+        .where((vehicle) => (_connection == _Connection.live && vehicle.online))
+        .length;
     final insets = MediaQuery.paddingOf(context);
 
     return Stack(
@@ -230,6 +232,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                       onTap: () => _select(vehicle, focusMap: false),
                       child: _VehicleMarker(
                         position: vehicle,
+                        connected: _connection == _Connection.live,
                         selected: vehicle.vehicleId == _selectedId,
                       ),
                     ),
@@ -358,6 +361,7 @@ class _TrackingScreenState extends State<TrackingScreen>
                       final vehicle = vehicles[index];
                       return _VehicleTile(
                         vehicle: vehicle,
+                        connected: _connection == _Connection.live,
                         selected: vehicle.vehicleId == _selectedId,
                         onSelect: () => _select(vehicle, focusMap: true),
                       );
@@ -411,15 +415,20 @@ class _MapControls extends StatelessWidget {
 }
 
 class _VehicleMarker extends StatelessWidget {
-  const _VehicleMarker({required this.position, required this.selected});
+  const _VehicleMarker({
+    required this.position,
+    required this.selected,
+    required this.connected,
+  });
 
   final LivePosition position;
   final bool selected;
+  final bool connected;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = position.online
+    final color = (connected && position.online)
         ? AppColors.deepBlue
         : theme.colorScheme.outline;
     return Column(
@@ -470,10 +479,12 @@ class _VehicleTile extends StatelessWidget {
     required this.vehicle,
     required this.selected,
     required this.onSelect,
+    required this.connected,
   });
 
   final LivePosition vehicle;
   final bool selected;
+  final bool connected;
   final VoidCallback onSelect;
 
   @override
@@ -521,9 +532,9 @@ class _VehicleTile extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    vehicle.online ? 'ONLINE' : 'OFFLINE',
+                    (connected && vehicle.online) ? 'ONLINE' : 'OFFLINE',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: vehicle.online
+                      color: (connected && vehicle.online)
                           ? onlineColor
                           : colors.onSurfaceVariant,
                     ),
