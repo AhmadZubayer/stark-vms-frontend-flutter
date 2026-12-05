@@ -34,6 +34,13 @@ jobs:
         run: |
           docker run -d --name stark-web -p 127.0.0.1:8080:8080 \
             -e PORT=8080 -e API_BASE_URL=https://api.example.com stark-vms-frontend
-          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8080/vehicles | grep -q flutter_bootstrap.js
+          curl --retry 10 --retry-all-errors --retry-max-time 30 --max-time 5 \
+            -fsS -o vehicle-page.html http://127.0.0.1:8080/vehicles
+          grep -q flutter_bootstrap.js vehicle-page.html
           curl -fsS http://127.0.0.1:8080/app-config.js | grep -F 'https://api.example.com'
           curl -fsS -o /dev/null http://127.0.0.1:8080/main.dart.js
+      - name: Show container logs on failure
+        if: failure()
+        run: |
+          docker ps -a --filter name=stark-web
+          docker logs stark-web 2>&1 || true
