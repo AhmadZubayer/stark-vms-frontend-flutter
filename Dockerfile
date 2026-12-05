@@ -12,7 +12,6 @@ COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get --enforce-lockfile
 COPY assets assets
 COPY lib lib
-COPY integration_test integration_test
 COPY web web
 RUN flutter build web --release --no-pub
 
