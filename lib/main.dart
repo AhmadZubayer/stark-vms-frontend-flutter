@@ -10,13 +10,22 @@ import 'theme/theme_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(MainApp(themeController: await ThemeController.load()));
+  final session = await AppSession.load();
+  runApp(
+    MainApp(themeController: await ThemeController.load(), session: session),
+  );
 }
 
 class MainApp extends StatefulWidget {
-  const MainApp({super.key, required this.themeController, this.api});
+  const MainApp({
+    super.key,
+    required this.themeController,
+    this.api,
+    this.session,
+  });
 
   final ApiClient? api;
+  final AppSession? session;
 
   final ThemeController themeController;
 
@@ -25,7 +34,8 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> {
-  late final _api = widget.api ?? ApiClient(session: AppSession());
+  late final _api =
+      widget.api ?? ApiClient(session: widget.session ?? AppSession());
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final _router = buildAppRouter(
     widget.themeController,

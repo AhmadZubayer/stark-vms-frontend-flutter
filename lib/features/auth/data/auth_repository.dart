@@ -14,7 +14,12 @@ class AuthRepository {
               authenticated: false,
             )
             as Json;
-    api.session.open(token.text('accessToken'), email);
+    final accessToken = token.text('accessToken');
+    final expiresIn = token['expiresIn'];
+    if (accessToken.isEmpty || expiresIn is! int || expiresIn <= 0) {
+      throw const FormatException('Invalid sign-in response.');
+    }
+    api.session.open(accessToken, email, Duration(seconds: expiresIn));
   }
 
   Future<Json> profile() => api.get('/api/auth/me');

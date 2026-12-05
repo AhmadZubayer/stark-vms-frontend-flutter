@@ -73,7 +73,7 @@ void main() {
             });
             expect(request.headers, isNot(contains('authorization')));
             return http.Response(
-              '{"statusCode":200,"data":{"accessToken":"fixture-token"}}',
+              '{"statusCode":200,"data":{"accessToken":"fixture-token","expiresIn":36000}}',
               200,
             );
           }

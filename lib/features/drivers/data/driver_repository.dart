@@ -31,12 +31,28 @@ class DriverRepository {
   Future<void> delete(int id) async =>
       api.request('DELETE', '/api/drivers/$id');
 
-  Future<void> assign(int vehicle, int driver, String? note) async =>
-      api.request(
-        'PUT',
-        '/api/vehicles/$vehicle/driver',
-        body: {'driverId': driver, 'note': note},
-      );
+  Future<PagedResult> assignmentOptions({
+    required bool vehicles,
+    required String search,
+  }) => api.page(
+    '/api/drivers/assignment-options/${vehicles ? 'vehicles' : 'drivers'}',
+    ListQuery(page: 0, size: 20, sort: '', search: search, filters: const {}),
+  );
+
+  Future<void> assign(
+    int vehicle,
+    int driver,
+    String? note, {
+    bool requireUnassignedVehicle = false,
+  }) async => api.request(
+    'PUT',
+    '/api/vehicles/$vehicle/driver',
+    body: {
+      'driverId': driver,
+      'note': note,
+      if (requireUnassignedVehicle) 'requireUnassignedVehicle': true,
+    },
+  );
 
   Future<void> unassign(int vehicle) async =>
       api.request('DELETE', '/api/vehicles/$vehicle/driver');
